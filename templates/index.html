@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nada Gestur</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <img id="video" src="/video" alt="Gambar kamera">
+  <div class="gelap"></div>
+
+  <header>
+    <h1>Nada Gestur</h1>
+    <nav>
+      <button data-panel="pengaturan">Pengaturan</button>
+      <button data-panel="citra">Pengolahan Citra</button>
+      <button data-panel="latihan">Latihan Lagu</button>
+      <button data-panel="data">Data Gestur</button>
+      <button data-panel="bantuan">Bantuan</button>
+    </nav>
+  </header>
+
+  <div id="meter" aria-hidden="true"></div>
+  <div id="peringatan" role="status"></div>
+
+  <div id="tengah">
+    <div id="romawi" class="jeda"><i></i><i></i></div>
+    <div id="namaAkor">Diam</div>
+  </div>
+
+  <div id="latihanBar" hidden></div>
+
+  <section id="papan">
+    <p id="judulPapan"></p>
+    <div id="kartu"></div>
+  </section>
+
+  <canvas id="gelombang"></canvas>
+
+  <footer>
+    <span class="chip" id="chipJari">Kiri 0 · Kanan 0 · Total 0/10</span>
+    <span class="chip" id="chipGaya">Akor tahan · Volume 70%</span>
+    <span class="chip kanan" id="chipCahaya">Cahaya -</span>
+  </footer>
+
+  <aside id="pengaturan" hidden>
+    <h2>Pengaturan</h2>
+    <label>Instrumen
+      <select id="instrumen">
+        <option value="piano">Piano</option>
+        <option value="organ">Organ</option>
+        <option value="seruling">Seruling</option>
+        <option value="gesek">Alat gesek</option>
+        <option value="gitar">Gitar petik</option>
+      </select>
+    </label>
+    <label>Tempo <output id="oTempo">96</output> BPM <input type="range" id="tempo" min="60" max="160" value="96"></label>
+    <label>Kunci (nada dasar) <select data-atur="kunci"></select></label>
+    <label>Resolusi (lebar maksimum)
+      <select data-atur="lebar">
+        <option value="320">320 px</option><option value="480">480 px</option>
+        <option value="640">640 px</option><option value="960">960 px</option>
+      </select>
+    </label>
+    <label>Kecerahan <output></output><input type="range" data-atur="kecerahan" min="-80" max="80" step="5"></label>
+    <label>Kontras <output></output><input type="range" data-atur="kontras" min="0.5" max="2" step="0.1"></label>
+    <label class="cek"><input type="checkbox" data-atur="otomatis"> Perbaikan cahaya otomatis (Gamma + CLAHE)</label>
+    <label class="cek"><input type="checkbox" data-atur="miring"> Miringkan tangan nada (&gt; 40°) untuk tukar mayor/minor</label>
+    <label class="cek"><input type="checkbox" data-atur="titik"> Tampilkan titik tangan</label>
+    <label class="cek"><input type="checkbox" data-atur="tukar"> Tukar peran tangan kiri/kanan</label>
+    <label>Nomor kamera <select data-atur="kamera"><option>0</option><option>1</option><option>2</option><option>3</option></select></label>
+  </aside>
+
+  <aside id="citra" hidden class="lebar">
+    <h2>Pengolahan Citra</h2>
+    <img id="gambarPanel" alt="Tahapan pengolahan citra">
+    <p id="angkaCitra"></p>
+  </aside>
+
+  <aside id="latihan" hidden>
+    <h2>Latihan Lagu</h2>
+    <p>Pilih pola, lalu ikuti petunjuk di atas deretan nada.</p>
+    <select id="lagu">
+      <option value="">Tidak latihan</option>
+      <option value="video">Pola seperti video: I – iii – vi – iii</option>
+      <option value="dasar">Pola dasar: I – IV – V – I</option>
+      <option value="pop">Pola pop: I – V – vi – IV</option>
+      <option value="tangga">Tangga nada naik</option>
+    </select>
+  </aside>
+
+  <aside id="data" hidden>
+    <h2>Data Gestur</h2>
+    <p>Rekam contoh dengan <b>satu tangan</b>. Mulai 3 detik setelah tombol ditekan, 60 sampel. Gerakkan tangan sedikit (dekat, jauh, miring).</p>
+    <label>Gestur <select id="labelRekam"></select></label>
+    <button class="utama" id="tombolRekam">Rekam 60 sampel</button>
+    <p id="infoRekam"></p>
+    <table><tbody id="tabelData"></tbody></table>
+    <label class="cek"><input type="checkbox" data-atur="pakai_data"> Pakai data saya (KNN)</label>
+    <button id="hapusSatu">Hapus gestur terpilih</button>
+    <button id="hapusSemua">Hapus semua data</button>
+  </aside>
+
+  <aside id="bantuan" hidden>
+    <h2>Cara bermain</h2>
+    <p><b>Tangan kiri (sisi kiri layar) = nada</b></p>
+    <ul id="daftarGestur"></ul>
+    <p><b>Tangan kanan (sisi kanan layar) = gaya dan volume</b></p>
+    <ul>
+      <li>1 jari: Akor tahan</li><li>2 jari: Arpeggio naik</li><li>3 jari: Arpeggio naik-turun</li>
+      <li>4 jari: Petik berirama</li><li>5 jari: Melodi</li><li>Angkat tangan: volume naik</li>
+    </ul>
+    <p>Klik kartu nada untuk mencoba suara tanpa kamera.</p>
+  </aside>
+
+  <div id="mulai">
+    <div>
+      <h1>Nada Gestur</h1>
+      <p>Mainkan akor dan melodi dengan gerakan tangan.</p>
+      <button class="utama" id="tombolMulai">Mulai &amp; aktifkan suara</button>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='audio.js') }}"></script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
